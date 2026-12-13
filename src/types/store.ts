@@ -41,6 +41,10 @@ export interface ProductItem {
   sizes: string[];
   tag?: string;
   variants?: ProductVariant[];
+  boxOptions?: {
+    withoutBoxPrice: number;
+    withBoxPrice: number;
+  };
   jewellerySpecs?: {
     widths: string[];
     lengths: string[];

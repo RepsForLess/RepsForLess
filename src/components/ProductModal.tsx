@@ -6,11 +6,12 @@ import {ProductImage} from './ProductImage';
 
 interface ProductModalProps {
   product: ProductItem | null;
+  initialWithBox?: boolean;
   onClose: () => void;
   onAddToBag: (item: BagItem) => void;
 }
 
-export function ProductModal({product, onClose, onAddToBag}: ProductModalProps) {
+export function ProductModal({product, initialWithBox = true, onClose, onAddToBag}: ProductModalProps) {
   const [selectedAngleIdx, setSelectedAngleIdx] = useState(0);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [selectedSize, setSelectedSize] = useState(() => product?.sizes[0] || 'Standard');
@@ -18,6 +19,7 @@ export function ProductModal({product, onClose, onAddToBag}: ProductModalProps) 
   const [selectedPlating, setSelectedPlating] = useState(
     () => product?.jewellerySpecs?.platings[0] || 'Silver Plated'
   );
+  const [withBox, setWithBox] = useState(() => initialWithBox);
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
 
@@ -26,12 +28,24 @@ export function ProductModal({product, onClose, onAddToBag}: ProductModalProps) 
   const angles = product.images.length > 0 ? product.images : [{src: product.image, label: 'Front'}];
   const activeAngle = angles[selectedAngleIdx % angles.length];
   const activeVariant = product.variants?.[selectedVariantIdx];
-  const unitPrice = activeVariant ? activeVariant.price : product.price;
+  const unitPrice = product.boxOptions
+    ? withBox
+      ? product.boxOptions.withBoxPrice
+      : product.boxOptions.withoutBoxPrice
+    : activeVariant
+      ? activeVariant.price
+      : product.price;
   const activeSize = product.sizes.includes(selectedSize) ? selectedSize : product.sizes[0];
+  const boxLabel = product.boxOptions
+    ? withBox
+      ? 'With Box & Papers'
+      : 'Without Box & Papers'
+    : undefined;
 
   const optionParts = [
     activeVariant?.name,
     product.jewellerySpecs ? `${selectedWidth} · ${activeSize} · ${selectedPlating}` : activeSize,
+    boxLabel,
   ].filter(Boolean);
   const selectedOption = optionParts.join(' · ');
 
@@ -207,6 +221,39 @@ export function ProductModal({product, onClose, onAddToBag}: ProductModalProps) 
                         </option>
                       ))}
                     </select>
+                  </div>
+                </div>
+              )}
+
+              {/* Box & Papers Selector */}
+              {product.boxOptions && (
+                <div className="mb-4">
+                  <p className="text-xs font-medium text-zinc-400 mb-2">
+                    Presentation: <span className="text-zinc-100">{boxLabel}</span>
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setWithBox(false)}
+                      className={`px-3 py-2 text-xs font-semibold border text-center transition-colors cursor-pointer tabular-nums ${
+                        !withBox
+                          ? 'border-[#CCFF00] bg-[#CCFF00] text-[#141416]'
+                          : 'border-zinc-700 bg-[#141416] text-zinc-300 hover:border-zinc-500'
+                      }`}
+                    >
+                      Without Box &amp; Papers · £{product.boxOptions.withoutBoxPrice}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWithBox(true)}
+                      className={`px-3 py-2 text-xs font-semibold border text-center transition-colors cursor-pointer tabular-nums ${
+                        withBox
+                          ? 'border-[#CCFF00] bg-[#CCFF00] text-[#141416]'
+                          : 'border-zinc-700 bg-[#141416] text-zinc-300 hover:border-zinc-500'
+                      }`}
+                    >
+                      With Box &amp; Papers · £{product.boxOptions.withBoxPrice}
+                    </button>
                   </div>
                 </div>
               )}

@@ -35,6 +35,7 @@ export default function App() {
   const [route, setRoute] = useState<PageRoute>(() => routeFromPath(window.location.pathname));
   const [homeCategory, setHomeCategory] = useState<CategoryId>('all');
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
+  const [modalWithBox, setModalWithBox] = useState(true);
   const [bagOpen, setBagOpen] = useState(false);
   const [promoCode, setPromoCode] = useState('');
   const [promoDiscount, setPromoDiscount] = useState(0);
@@ -107,6 +108,11 @@ export default function App() {
     setBagItems((prev) => prev.filter((item) => item.key !== key));
   }
 
+  function handleOpenProduct(product: ProductItem, initialWithBox = true) {
+    setSelectedProduct(product);
+    setModalWithBox(initialWithBox);
+  }
+
   function handleApplyPromo(code: string, discountAmount: number) {
     setPromoCode(code);
     setPromoDiscount(discountAmount);
@@ -146,7 +152,7 @@ export default function App() {
               activeCategory={homeCategory}
               onSelectCategory={setHomeCategory}
               onNavigate={navigate}
-              onOpenProduct={(product) => setSelectedProduct(product)}
+              onOpenProduct={handleOpenProduct}
               onQuickAdd={handleAddToBag}
             />
             <B2BSection />
@@ -162,7 +168,7 @@ export default function App() {
               activeCategory="trainers"
               showCategoryTabs={false}
               heading="All Trainers · £65"
-              onOpenProduct={(product) => setSelectedProduct(product)}
+              onOpenProduct={handleOpenProduct}
               onQuickAdd={handleAddToBag}
             />
           </>
@@ -175,7 +181,7 @@ export default function App() {
               activeCategory="clothing"
               showCategoryTabs={false}
               heading="Streetwear & Outerwear"
-              onOpenProduct={(product) => setSelectedProduct(product)}
+              onOpenProduct={handleOpenProduct}
               onQuickAdd={handleAddToBag}
             />
           </>
@@ -188,7 +194,7 @@ export default function App() {
               activeCategory="watches-jewellery"
               showCategoryTabs={false}
               heading="Timepieces & 925 Chains"
-              onOpenProduct={(product) => setSelectedProduct(product)}
+              onOpenProduct={handleOpenProduct}
               onQuickAdd={handleAddToBag}
             />
           </>
@@ -201,7 +207,7 @@ export default function App() {
               activeCategory="belts"
               showCategoryTabs={false}
               heading="Designer Belts · 85–110cm"
-              onOpenProduct={(product) => setSelectedProduct(product)}
+              onOpenProduct={handleOpenProduct}
               onQuickAdd={handleAddToBag}
             />
           </>
@@ -232,8 +238,9 @@ export default function App() {
       <Footer onNavigate={navigate} />
 
       <ProductModal
-        key={selectedProduct?.id || 'closed'}
+        key={`${selectedProduct?.id || 'closed'}-${modalWithBox}`}
         product={selectedProduct}
+        initialWithBox={modalWithBox}
         onClose={() => setSelectedProduct(null)}
         onAddToBag={handleAddToBag}
       />
