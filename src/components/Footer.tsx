@@ -7,6 +7,7 @@ interface FooterProps {
 }
 
 const FOOTER_CATEGORIES: Array<{label: string; route: PageRoute}> = [
+  {label: 'Seasonal & Holiday Gifts', route: 'valentines'},
   {label: 'Trainers', route: 'trainers'},
   {label: 'Clothing', route: 'clothing'},
   {label: 'Watches & 925 Jewellery', route: 'watches-jewellery'},

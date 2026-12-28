@@ -123,6 +123,7 @@ const PAGE_LABELS: Record<string, string> = {
   trainers: 'Trainers',
   clothing: 'Clothing',
   'watches-jewellery': 'Watches & 925 Jewellery',
+  valentines: 'Seasonal & Holiday Gifts',
   belts: 'Designer Belts',
   'b2b-watches': 'B2B Wholesale Watches',
   'scratch-cards': 'Scratch Cards',

@@ -12,6 +12,7 @@ interface HeaderProps {
 
 const TOP_MENU_PAGES: Array<{label: string; route: PageRoute}> = [
   {label: 'Home', route: 'home'},
+  {label: 'Seasonal Gifts', route: 'valentines'},
   {label: 'Trainers', route: 'trainers'},
   {label: 'Clothing', route: 'clothing'},
   {label: 'Watches & 925', route: 'watches-jewellery'},

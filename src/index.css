@@ -85,3 +85,116 @@
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
 }
 
+/* Seasonal Gifts Page-Only Animations */
+@keyframes seasonal-float-down {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--s-opacity, 0.65);
+  }
+  50% {
+    transform: translate3d(var(--s-sway, 3vw), 48vh, 0) rotate(140deg);
+  }
+  88% {
+    opacity: var(--s-opacity, 0.65);
+  }
+  100% {
+    transform: translate3d(calc(var(--s-sway, 3vw) * -0.7), 112vh, 0) rotate(280deg);
+    opacity: 0;
+  }
+}
+
+@keyframes seasonal-gentle-drift {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(-10deg) scale(0.92);
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--s-opacity, 0.6);
+  }
+  50% {
+    transform: translate3d(var(--s-sway, 2.5vw), 48vh, 0) rotate(12deg) scale(1.04);
+  }
+  85% {
+    opacity: var(--s-opacity, 0.6);
+  }
+  100% {
+    transform: translate3d(calc(var(--s-sway, 2.5vw) * -0.6), 112vh, 0) rotate(-8deg) scale(0.94);
+    opacity: 0;
+  }
+}
+
+@keyframes seasonal-ember-rise {
+  0% {
+    transform: translate3d(0, 108vh, 0) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--s-opacity, 0.85);
+  }
+  55% {
+    transform: translate3d(var(--s-sway, 2vw), 46vh, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(calc(var(--s-sway, 2vw) * -0.8), -10vh, 0) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes seasonal-firework-burst {
+  0%, 100% {
+    transform: scale(0.18);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  42% {
+    transform: scale(1.15);
+    opacity: 0.72;
+  }
+  65% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes seasonal-twinkle {
+  0%, 100% {
+    transform: scale(0.75) rotate(0deg);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.2) rotate(45deg);
+    opacity: 0.85;
+  }
+}
+
+.seasonal-particle {
+  position: absolute;
+  top: 0;
+  will-change: transform, opacity;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.seasonal-burst {
+  position: absolute;
+  will-change: transform, opacity;
+  animation-name: seasonal-firework-burst;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-particle,
+  .seasonal-burst,
+  .rfl-drop-item {
+    animation: none !important;
+    opacity: 0.25 !important;
+  }
+}
+
+

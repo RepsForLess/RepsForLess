@@ -3,6 +3,7 @@ export type PageRoute =
   | 'trainers'
   | 'clothing'
   | 'watches-jewellery'
+  | 'valentines'
   | 'belts'
   | 'b2b-watches'
   | 'scratch-cards'
@@ -29,6 +30,21 @@ export interface ProductAngle {
   label: string;
 }
 
+export type SeasonId =
+  | 'all-seasons'
+  | 'new-year'
+  | 'valentines'
+  | 'winter-luxe'
+  | 'mothers-day'
+  | 'easter'
+  | 'spring-bloom'
+  | 'fathers-day'
+  | 'summer-vibes'
+  | 'autumn-gold'
+  | 'halloween'
+  | 'fireworks'
+  | 'christmas';
+
 export interface ProductItem {
   id: string;
   category: Exclude<CategoryId, 'all'>;
@@ -41,11 +57,23 @@ export interface ProductItem {
   images: ProductAngle[];
   sizes: string[];
   tag?: string;
+  valentine?: boolean;
+  seasons?: SeasonId[];
+  gender?: 'womens' | 'mens' | 'unisex';
+  giftSet?: boolean;
+  smartWatch?: boolean;
+  perfume?: boolean;
+  seasonalGeneric?: boolean;
   variants?: ProductVariant[];
   boxOptions?: {
     withoutBoxPrice: number;
     withBoxPrice: number;
   };
+  bundleOptions?: Array<{
+    label: string;
+    totalPrice: number;
+    detail?: string;
+  }>;
   jewellerySpecs?: {
     widths: string[];
     lengths: string[];

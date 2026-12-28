@@ -6,7 +6,7 @@ import type {BagItem, CategoryId, PageRoute, ProductItem} from '../types/store';
 import {ProductImage} from './ProductImage';
 
 interface CatalogSectionProps {
-  activeCategory: CategoryId | 'watches-jewellery';
+  activeCategory: CategoryId | 'watches-jewellery' | 'valentines';
   onSelectCategory?: (category: CategoryId) => void;
   onNavigate?: (route: PageRoute) => void;
   onOpenProduct: (product: ProductItem, initialWithBox?: boolean) => void;
@@ -30,17 +30,21 @@ interface ProductCardProps {
   onQuickAdd: (item: BagItem) => void;
 }
 
-function ProductCard({product, onOpenProduct, onQuickAdd}: ProductCardProps) {
+export function ProductCard({product, onOpenProduct, onQuickAdd}: ProductCardProps) {
   const [angleIdx, setAngleIdx] = useState(0);
   const [withBox, setWithBox] = useState(true);
+  const [bundleIdx, setBundleIdx] = useState(0);
   const angles = product.images.length > 0 ? product.images : [{src: product.image, label: 'Front'}];
   const currentAngle = angles[angleIdx % angles.length];
 
-  const activePrice = product.boxOptions
-    ? withBox
-      ? product.boxOptions.withBoxPrice
-      : product.boxOptions.withoutBoxPrice
-    : product.price;
+  const activeBundle = product.bundleOptions?.[bundleIdx];
+  const activePrice = activeBundle
+    ? activeBundle.totalPrice
+    : product.boxOptions
+      ? withBox
+        ? product.boxOptions.withBoxPrice
+        : product.boxOptions.withoutBoxPrice
+      : product.price;
   const boxLabel = product.boxOptions
     ? withBox
       ? 'With Box & Papers'
@@ -48,7 +52,7 @@ function ProductCard({product, onOpenProduct, onQuickAdd}: ProductCardProps) {
     : undefined;
 
   const defaultVariant = product.variants?.[0]?.name;
-  const defaultSize = product.sizes[0] || 'Standard';
+  const defaultSize = activeBundle ? activeBundle.label : product.sizes[0] || 'Standard';
   const defaultOpt = [defaultVariant, defaultSize, boxLabel].filter(Boolean).join(' · ');
   const smsBody = encodeURIComponent(
     `Hi RepsForLess! I want to order ${product.brand} ${product.name} (${defaultOpt}) at £${activePrice}.`
@@ -173,6 +177,30 @@ function ProductCard({product, onOpenProduct, onQuickAdd}: ProductCardProps) {
               </div>
             </div>
           )}
+
+          {product.bundleOptions && product.bundleOptions.length > 0 && (
+            <div className="mt-3 pt-3 border-t border-zinc-800/70">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5">
+                Multi-Buy Deal (Save More)
+              </p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {product.bundleOptions.map((opt, idx) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => setBundleIdx(idx)}
+                    className={`px-2 py-1.5 text-[11px] font-semibold border text-center transition-colors cursor-pointer tabular-nums ${
+                      bundleIdx === idx
+                        ? 'border-[#CCFF00] bg-[#CCFF00] text-[#141416]'
+                        : 'border-zinc-700 bg-[#141416] text-zinc-300 hover:border-zinc-500'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Actions + Direct Text-to-Order under every item */}
@@ -232,12 +260,22 @@ export function CatalogSection({
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
   const [localSubTab, setLocalSubTab] = useState<'all' | 'watches' | 'jewellery'>('all');
+  const [localValentineTab, setLocalValentineTab] = useState<'all' | 'necklaces' | 'watches' | 'rings'>('all');
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const list = CATALOG_PRODUCTS.filter((item) => {
       let matchesCat = true;
-      if (activeCategory === 'watches-jewellery') {
+      if (activeCategory === 'valentines') {
+        if (!item.valentine) return false;
+        if (localValentineTab === 'necklaces') {
+          matchesCat = item.id.includes('heart');
+        } else if (localValentineTab === 'watches') {
+          matchesCat = item.category === 'watches';
+        } else if (localValentineTab === 'rings') {
+          matchesCat = item.id.includes('rings');
+        }
+      } else if (activeCategory === 'watches-jewellery') {
         if (localSubTab === 'all') {
           matchesCat = item.category === 'watches' || item.category === 'jewellery';
         } else {
@@ -263,7 +301,7 @@ export function CatalogSection({
       return [...list].sort((a, b) => b.price - a.price);
     }
     return list;
-  }, [activeCategory, localSubTab, searchQuery, sortOrder]);
+  }, [activeCategory, localSubTab, localValentineTab, searchQuery, sortOrder]);
 
   return (
     <section id="catalog" className="relative z-10 border-b border-zinc-800/80 bg-[#141416]/42 py-14">
@@ -336,6 +374,36 @@ export function CatalogSection({
                 </button>
               );
             })}
+            <span className="ml-auto hidden sm:inline-block pr-2 font-mono text-xs text-zinc-400 tabular-nums">
+              {filteredProducts.length} items
+            </span>
+          </div>
+        )}
+
+        {/* Sub-filter on Valentine's Day page */}
+        {activeCategory === 'valentines' && (
+          <div className="flex flex-wrap items-center gap-1.5 border border-rose-500/30 bg-[#1a1a1e]/95 p-1.5 mb-8">
+            {(
+              [
+                {id: 'all', label: "All Valentine's Gifts"},
+                {id: 'necklaces', label: 'Heart Necklaces (From £18)'},
+                {id: 'watches', label: "Women's Rolex Datejust (£60 / £80)"},
+                {id: 'rings', label: "Women's Mixed & Rainbow Rings (From £15)"},
+              ] as const
+            ).map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => setLocalValentineTab(sub.id)}
+                className={`px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  localValentineTab === sub.id
+                    ? 'bg-rose-500 text-white'
+                    : 'text-zinc-300 hover:text-white hover:bg-zinc-800/60'
+                }`}
+              >
+                {sub.label}
+              </button>
+            ))}
             <span className="ml-auto hidden sm:inline-block pr-2 font-mono text-xs text-zinc-400 tabular-nums">
               {filteredProducts.length} items
             </span>

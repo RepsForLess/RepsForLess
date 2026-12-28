@@ -21,6 +21,7 @@ export function ProductModal({product, initialWithBox = true, onClose, onAddToBa
     () => product?.jewellerySpecs?.platings[0] || 'Silver Plated'
   );
   const [withBox, setWithBox] = useState(() => initialWithBox);
+  const [selectedBundleIdx, setSelectedBundleIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
 
@@ -29,13 +30,16 @@ export function ProductModal({product, initialWithBox = true, onClose, onAddToBa
   const angles = product.images.length > 0 ? product.images : [{src: product.image, label: 'Front'}];
   const activeAngle = angles[selectedAngleIdx % angles.length];
   const activeVariant = product.variants?.[selectedVariantIdx];
-  const unitPrice = product.boxOptions
-    ? withBox
-      ? product.boxOptions.withBoxPrice
-      : product.boxOptions.withoutBoxPrice
-    : activeVariant
-      ? activeVariant.price
-      : product.price;
+  const activeBundle = product.bundleOptions?.[selectedBundleIdx];
+  const unitPrice = activeBundle
+    ? activeBundle.totalPrice
+    : product.boxOptions
+      ? withBox
+        ? product.boxOptions.withBoxPrice
+        : product.boxOptions.withoutBoxPrice
+      : activeVariant
+        ? activeVariant.price
+        : product.price;
   const activeSize = product.sizes.includes(selectedSize) ? selectedSize : product.sizes[0];
   const boxLabel = product.boxOptions
     ? withBox
@@ -45,7 +49,8 @@ export function ProductModal({product, initialWithBox = true, onClose, onAddToBa
 
   const optionParts = [
     activeVariant?.name,
-    product.jewellerySpecs ? `${selectedWidth} · ${activeSize} · ${selectedPlating}` : activeSize,
+    activeBundle?.label,
+    product.jewellerySpecs ? `${selectedWidth} · ${activeSize} · ${selectedPlating}` : activeBundle ? undefined : activeSize,
     boxLabel,
   ].filter(Boolean);
   const selectedOption = optionParts.join(' · ');
@@ -259,31 +264,66 @@ export function ProductModal({product, initialWithBox = true, onClose, onAddToBa
                 </div>
               )}
 
-              {/* Size Selector */}
-              <div className="mb-4">
-                <p className="text-xs font-medium text-zinc-400 mb-2">
-                  {product.jewellerySpecs ? 'Length' : 'Size'}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {product.sizes.map((size) => {
-                    const active = activeSize === size;
-                    return (
-                      <button
-                        key={size}
-                        type="button"
-                        onClick={() => setSelectedSize(size)}
-                        className={`px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer tabular-nums ${
-                          active
-                            ? 'border-[#CCFF00] bg-[#CCFF00] text-[#141416]'
-                            : 'border-zinc-700 bg-[#141416] text-zinc-300 hover:border-zinc-500'
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    );
-                  })}
+              {/* Multi-Buy Bundle Selector (e.g. Perfumes 1/2/5/10 deals) */}
+              {product.bundleOptions && product.bundleOptions.length > 0 && (
+                <div className="mb-4">
+                  <p className="text-xs font-medium text-zinc-400 mb-2">
+                    Bundle Offer: <span className="text-zinc-100">{activeBundle?.label}</span>
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {product.bundleOptions.map((bundle, idx) => {
+                      const active = idx === selectedBundleIdx;
+                      return (
+                        <button
+                          key={bundle.label}
+                          type="button"
+                          onClick={() => setSelectedBundleIdx(idx)}
+                          className={`px-3 py-2 text-xs font-semibold border text-left transition-colors cursor-pointer tabular-nums ${
+                            active
+                              ? 'border-[#CCFF00] bg-[#CCFF00] text-[#141416]'
+                              : 'border-zinc-700 bg-[#141416] text-zinc-300 hover:border-zinc-500'
+                          }`}
+                        >
+                          <span className="block">{bundle.label}</span>
+                          {bundle.detail && (
+                            <span className={`block text-[10px] ${active ? 'text-[#141416]/80' : 'text-zinc-400'}`}>
+                              {bundle.detail}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {/* Size Selector */}
+              {!product.bundleOptions && (
+                <div className="mb-4">
+                  <p className="text-xs font-medium text-zinc-400 mb-2">
+                    {product.jewellerySpecs ? 'Length' : 'Size'}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {product.sizes.map((size) => {
+                      const active = activeSize === size;
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => setSelectedSize(size)}
+                          className={`px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer tabular-nums ${
+                            active
+                              ? 'border-[#CCFF00] bg-[#CCFF00] text-[#141416]'
+                              : 'border-zinc-700 bg-[#141416] text-zinc-300 hover:border-zinc-500'
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Quantity + Buy Actions */}

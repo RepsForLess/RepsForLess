@@ -69,6 +69,14 @@ export function Hero({onNavigate}: HeroProps) {
               <span aria-hidden="true">·</span>
               <button
                 type="button"
+                onClick={() => onNavigate('valentines')}
+                className="text-rose-300 hover:text-rose-200 font-semibold transition-colors cursor-pointer"
+              >
+                Seasonal &amp; Holiday Gifts
+              </button>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
                 onClick={() => onNavigate('b2b-watches')}
                 className="hover:text-[#CCFF00] transition-colors cursor-pointer"
               >

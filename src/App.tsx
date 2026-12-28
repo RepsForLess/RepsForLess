@@ -13,6 +13,7 @@ import {PageBanner} from './components/PageBanner';
 import {ProductModal} from './components/ProductModal';
 import {ReviewsAndContactSection} from './components/ReviewsAndContactSection';
 import {ScratchCardsSection} from './components/ScratchCardsSection';
+import {SeasonalHubPage} from './components/SeasonalHubPage';
 import {
   checkExcludeQueryFlag,
   setDeviceExcluded,
@@ -30,6 +31,7 @@ const VALID_ROUTES = new Set<PageRoute>([
   'trainers',
   'clothing',
   'watches-jewellery',
+  'valentines',
   'belts',
   'b2b-watches',
   'scratch-cards',
@@ -183,7 +185,7 @@ export default function App() {
           This device is now excluded from RepsForLess analytics.
         </div>
       )}
-      <BrandRain theme={rainTheme} />
+      {route !== 'valentines' && <BrandRain theme={rainTheme} />}
 
       <Header
         currentRoute={route}
@@ -247,6 +249,14 @@ export default function App() {
               onQuickAdd={handleAddToBag}
             />
           </>
+        )}
+
+        {route === 'valentines' && (
+          <SeasonalHubPage
+            onNavigate={navigate}
+            onOpenProduct={handleOpenProduct}
+            onQuickAdd={handleAddToBag}
+          />
         )}
 
         {route === 'belts' && (
