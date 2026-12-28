@@ -1,8 +1,10 @@
 import {MessageSquare} from 'lucide-react';
 import {BRAND_DOMAINS, CONTACT_PHONE} from '../data/catalog';
+import type {ActiveSeasonTheme} from '../data/seasonalCalendar';
 import type {PageRoute} from '../types/store';
 
 interface FooterProps {
+  activeSeason: ActiveSeasonTheme;
   onNavigate: (route: PageRoute) => void;
 }
 
@@ -14,7 +16,11 @@ const FOOTER_CATEGORIES: Array<{label: string; route: PageRoute}> = [
   {label: 'Belts', route: 'belts'},
 ];
 
-export function Footer({onNavigate}: FooterProps) {
+export function Footer({activeSeason, onNavigate}: FooterProps) {
+  const footerCategories = FOOTER_CATEGORIES.map((cat) =>
+    cat.route === 'valentines' ? {...cat, label: activeSeason.navLabel} : cat
+  );
+
   return (
     <footer className="relative z-10 bg-[#111113]/55 py-12 text-zinc-400">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
@@ -35,7 +41,7 @@ export function Footer({onNavigate}: FooterProps) {
             <p className="text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-3">
               Categories
             </p>
-            {FOOTER_CATEGORIES.map((cat) => (
+            {footerCategories.map((cat) => (
               <div key={cat.route}>
                 <a
                   href={`/${cat.route}`}
@@ -43,7 +49,11 @@ export function Footer({onNavigate}: FooterProps) {
                     e.preventDefault();
                     onNavigate(cat.route);
                   }}
-                  className="hover:text-[#CCFF00] transition-colors"
+                  className={
+                    cat.route === 'valentines'
+                      ? `${activeSeason.accentText} ${activeSeason.accentHoverText} transition-colors`
+                      : 'hover:text-[#CCFF00] transition-colors'
+                  }
                 >
                   {cat.label}
                 </a>

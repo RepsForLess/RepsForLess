@@ -1,9 +1,11 @@
 import {ArrowRight, MessageSquare} from 'lucide-react';
 import {BRAND_LOGO, CONTACT_PHONE, HERO_IMAGE} from '../data/catalog';
+import type {ActiveSeasonTheme} from '../data/seasonalCalendar';
 import type {PageRoute} from '../types/store';
 import {ProductImage} from './ProductImage';
 
 interface HeroProps {
+  activeSeason: ActiveSeasonTheme;
   onNavigate: (route: PageRoute) => void;
 }
 
@@ -19,7 +21,7 @@ const SUMMARY_STRIP: Array<{
   {label: 'B2B Bulk Watches', price: 'From £3', detail: 'Wholesale reseller parcels · £15–£50 resale', route: 'b2b-watches'},
 ];
 
-export function Hero({onNavigate}: HeroProps) {
+export function Hero({activeSeason, onNavigate}: HeroProps) {
   return (
     <section id="top" className="relative overflow-hidden border-b border-zinc-800/80 bg-[#141416]/40">
       <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
@@ -70,9 +72,9 @@ export function Hero({onNavigate}: HeroProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('valentines')}
-                className="text-rose-300 hover:text-rose-200 font-semibold transition-colors cursor-pointer"
+                className={`${activeSeason.accentText} ${activeSeason.accentHoverText} font-semibold transition-colors cursor-pointer`}
               >
-                Seasonal &amp; Holiday Gifts
+                {activeSeason.navLabel}
               </button>
               <span aria-hidden="true">·</span>
               <button

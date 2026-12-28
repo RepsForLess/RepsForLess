@@ -1,9 +1,11 @@
 import {ShoppingBag} from 'lucide-react';
 import {BRAND_LOGO} from '../data/catalog';
+import type {ActiveSeasonTheme} from '../data/seasonalCalendar';
 import type {PageRoute} from '../types/store';
 
 interface HeaderProps {
   currentRoute: PageRoute;
+  activeSeason: ActiveSeasonTheme;
   bagCount: number;
   bagSubtotal: number;
   onNavigate: (route: PageRoute) => void;
@@ -25,13 +27,20 @@ const TOP_MENU_PAGES: Array<{label: string; route: PageRoute}> = [
 
 export function Header({
   currentRoute,
+  activeSeason,
   bagCount,
   bagSubtotal,
   onNavigate,
   onOpenBag,
 }: HeaderProps) {
+  const menuPages = TOP_MENU_PAGES.map((item) =>
+    item.route === 'valentines' ? {...item, label: activeSeason.navLabel} : item
+  );
+  const headerBorderClass =
+    currentRoute === 'valentines' ? activeSeason.headerBorder : 'border-zinc-800';
+
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-800 bg-[#141416]/95 backdrop-blur-md">
+    <header className={`sticky top-0 z-40 border-b ${headerBorderClass} bg-[#141416]/95 backdrop-blur-md transition-colors`}>
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Zone 1 (Left): Logo to the left of REPSFORLESS title */}
@@ -58,8 +67,9 @@ export function Header({
             className="hidden md:flex items-center gap-2.5 lg:gap-4 xl:gap-5 overflow-x-auto py-1"
             aria-label="Main navigation"
           >
-            {TOP_MENU_PAGES.map((link) => {
+            {menuPages.map((link) => {
               const active = currentRoute === link.route;
+              const isSeasonalLink = link.route === 'valentines';
               return (
                 <a
                   key={link.route}
@@ -69,8 +79,16 @@ export function Header({
                     onNavigate(link.route);
                   }}
                   aria-current={active ? 'page' : undefined}
-                  className={`text-xs lg:text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 underline-offset-4 decoration-[#CCFF00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCFF00] ${
-                    active ? 'text-[#CCFF00] underline' : 'text-zinc-300 hover:text-white hover:underline'
+                  className={`text-xs lg:text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 underline-offset-4 ${
+                    isSeasonalLink ? 'decoration-current' : 'decoration-[#CCFF00]'
+                  } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CCFF00] ${
+                    active
+                      ? isSeasonalLink
+                        ? `${activeSeason.accentText} underline font-semibold`
+                        : 'text-[#CCFF00] underline'
+                      : isSeasonalLink
+                        ? `${activeSeason.accentText} ${activeSeason.accentHoverText} hover:underline`
+                        : 'text-zinc-300 hover:text-white hover:underline'
                   }`}
                 >
                   {link.label}
@@ -99,8 +117,9 @@ export function Header({
           aria-label="Mobile top navigation"
           className="flex md:hidden items-center gap-3 overflow-x-auto border-t border-zinc-800/80 py-2"
         >
-          {TOP_MENU_PAGES.map((link) => {
+          {menuPages.map((link) => {
             const active = currentRoute === link.route;
+            const isSeasonalLink = link.route === 'valentines';
             return (
               <a
                 key={link.route}
@@ -110,8 +129,16 @@ export function Header({
                   onNavigate(link.route);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`text-xs font-medium whitespace-nowrap shrink-0 underline-offset-4 decoration-[#CCFF00] ${
-                  active ? 'text-[#CCFF00] underline' : 'text-zinc-300 hover:text-white'
+                className={`text-xs font-medium whitespace-nowrap shrink-0 underline-offset-4 ${
+                  isSeasonalLink ? 'decoration-current' : 'decoration-[#CCFF00]'
+                } ${
+                  active
+                    ? isSeasonalLink
+                      ? `${activeSeason.accentText} underline font-semibold`
+                      : 'text-[#CCFF00] underline'
+                    : isSeasonalLink
+                      ? activeSeason.accentText
+                      : 'text-zinc-300 hover:text-white'
                 }`}
               >
                 {link.label}

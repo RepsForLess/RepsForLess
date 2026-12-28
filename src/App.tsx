@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import {onAuthStateChanged} from 'firebase/auth';
 import {AdminPage} from './components/AdminPage';
 import {B2BSection} from './components/B2BSection';
@@ -14,6 +14,7 @@ import {ProductModal} from './components/ProductModal';
 import {ReviewsAndContactSection} from './components/ReviewsAndContactSection';
 import {ScratchCardsSection} from './components/ScratchCardsSection';
 import {SeasonalHubPage} from './components/SeasonalHubPage';
+import {getActiveBiweeklySeason} from './data/seasonalCalendar';
 import {
   checkExcludeQueryFlag,
   setDeviceExcluded,
@@ -54,6 +55,17 @@ export default function App() {
   const [promoCode, setPromoCode] = useState('');
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [excludeBannerVisible, setExcludeBannerVisible] = useState(false);
+  const [todayKey, setTodayKey] = useState(() => new Date().toDateString());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const next = new Date().toDateString();
+      setTodayKey((prev) => (prev === next ? prev : next));
+    }, 30 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const activeSeason = useMemo(() => getActiveBiweeklySeason(new Date()), [todayKey]);
 
   const [bagItems, setBagItems] = useState<BagItem[]>(() => {
     try {
@@ -95,7 +107,21 @@ export default function App() {
     if (route !== 'admin') {
       trackPageView(route);
     }
-  }, [route]);
+    const ROUTE_TITLES: Record<PageRoute, string> = {
+      home: 'RepsForLess | UK Trainers, Streetwear, Watches & Designer Gifts',
+      trainers: 'Trainers (£65) | RepsForLess',
+      clothing: 'Streetwear Clothing | RepsForLess',
+      'watches-jewellery': 'Watches & 925 Jewellery | RepsForLess',
+      valentines: activeSeason.pageTitle,
+      belts: 'Designer Belts | RepsForLess',
+      'b2b-watches': 'B2B Wholesale Watches | RepsForLess',
+      'scratch-cards': 'Scratch Cards | RepsForLess',
+      reviews: 'Customer Reviews | RepsForLess',
+      contact: 'Order & Contact | RepsForLess',
+      admin: 'Admin | RepsForLess',
+    };
+    document.title = ROUTE_TITLES[route];
+  }, [route, activeSeason.pageTitle]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -189,6 +215,7 @@ export default function App() {
 
       <Header
         currentRoute={route}
+        activeSeason={activeSeason}
         bagCount={bagCount}
         bagSubtotal={bagSubtotal}
         onNavigate={navigate}
@@ -198,7 +225,7 @@ export default function App() {
       <main className="relative z-10 flex-1">
         {route === 'home' && (
           <>
-            <Hero onNavigate={navigate} />
+            <Hero activeSeason={activeSeason} onNavigate={navigate} />
             <CatalogSection
               activeCategory={homeCategory}
               onSelectCategory={setHomeCategory}
@@ -253,6 +280,7 @@ export default function App() {
 
         {route === 'valentines' && (
           <SeasonalHubPage
+            activeSeason={activeSeason}
             onNavigate={navigate}
             onOpenProduct={handleOpenProduct}
             onQuickAdd={handleAddToBag}
@@ -294,7 +322,7 @@ export default function App() {
         )}
       </main>
 
-      <Footer onNavigate={navigate} />
+      <Footer activeSeason={activeSeason} onNavigate={navigate} />
 
       <ProductModal
         key={`${selectedProduct?.id || 'closed'}-${modalWithBox}`}

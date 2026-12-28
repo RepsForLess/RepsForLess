@@ -1,12 +1,13 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useMemo, useState} from 'react';
 import {ArrowLeft, Search} from 'lucide-react';
 import {BRAND_LOGO, CATALOG_PRODUCTS} from '../data/catalog';
-import {getActiveBiweeklySeason} from '../data/seasonalCalendar';
+import type {ActiveSeasonTheme} from '../data/seasonalCalendar';
 import type {BagItem, PageRoute, ProductItem, SeasonId} from '../types/store';
 import {ProductCard} from './CatalogSection';
 import {SeasonalBackdrop} from './SeasonalBackdrop';
 
 interface SeasonalHubPageProps {
+  activeSeason: ActiveSeasonTheme;
   onNavigate: (route: PageRoute) => void;
   onOpenProduct: (product: ProductItem, initialWithBox?: boolean) => void;
   onQuickAdd: (item: BagItem) => void;
@@ -34,7 +35,7 @@ const TYPE_FILTERS: Array<{id: TypeFilterId; label: string}> = [
   {id: 'mens-watches', label: "Men's Watches"},
   {id: 'smart-watches', label: 'Smart Watches'},
   {id: 'plated-jewellery', label: '£10–£25 Jewellery'},
-  {id: 'holiday-gifts', label: 'Seasonal Gifts'},
+  {id: 'holiday-gifts', label: 'Holiday Picks'},
 ];
 
 function isInActiveSeason(product: ProductItem, season: SeasonId): boolean {
@@ -167,21 +168,16 @@ function matchesTypeFilter(product: ProductItem, typeFilter: TypeFilterId): bool
   }
 }
 
-export function SeasonalHubPage({onNavigate, onOpenProduct, onQuickAdd}: SeasonalHubPageProps) {
-  const [todayKey, setTodayKey] = useState(() => new Date().toDateString());
+export function SeasonalHubPage({
+  activeSeason,
+  onNavigate,
+  onOpenProduct,
+  onQuickAdd,
+}: SeasonalHubPageProps) {
   const [typeFilter, setTypeFilter] = useState<TypeFilterId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      const next = new Date().toDateString();
-      setTodayKey((prev) => (prev === next ? prev : next));
-    }, 30 * 60 * 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const activeTheme = useMemo(() => getActiveBiweeklySeason(new Date()), [todayKey]);
+  const activeTheme = activeSeason;
 
   const seasonItems = useMemo(
     () => CATALOG_PRODUCTS.filter((item) => isInActiveSeason(item, activeTheme.id)),
@@ -211,17 +207,21 @@ export function SeasonalHubPage({onNavigate, onOpenProduct, onQuickAdd}: Seasona
   }, [seasonItems, typeFilter, searchQuery, sortOrder]);
 
   return (
-    <section className="relative z-10 border-b border-zinc-800/80 bg-[#141416]/25">
-      {/* Page-Only Full-Screen Animation for the Active Bi-Weekly Season/Holiday */}
+    <section
+      className={`relative z-10 border-b ${activeTheme.headerBorder} ${activeTheme.surfaceBg} transition-colors duration-500`}
+    >
+      {/* Page-Only Full-Screen Animation for the Active Season/Holiday */}
       <SeasonalBackdrop season={activeTheme.id} />
 
-      {/* Minimal Dynamic Seasonal Title Bar (Updates Automatically Every 2 Weeks) */}
-      <div className="relative z-10 border-b border-zinc-800/80 bg-[#141416]/40">
+      {/* Dynamic Season/Holiday Title Bar (Updates Automatically With Theme & Animations) */}
+      <div
+        className={`relative z-10 border-b ${activeTheme.headerBorder} ${activeTheme.headerBg} transition-colors duration-500`}
+      >
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-9 sm:py-11">
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-[#CCFF00] transition-colors mb-4 cursor-pointer"
+            className={`inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 ${activeTheme.accentHoverText} transition-colors mb-4 cursor-pointer`}
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Home</span>
@@ -251,9 +251,11 @@ export function SeasonalHubPage({onNavigate, onOpenProduct, onQuickAdd}: Seasona
       <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         {/* Compact Fragrance Bundle Offer */}
         {activeTheme.showFragranceDeal && (
-          <div className="border border-zinc-800 bg-[#1a1a1e]/88 backdrop-blur-sm px-5 py-3.5 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div
+            className={`border ${activeTheme.accentBorder} ${activeTheme.cardBg} backdrop-blur-sm px-5 py-3.5 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors duration-500`}
+          >
             <p className="text-sm text-zinc-200 tabular-nums">
-              <strong className="text-[#CCFF00]">100ml Fragrances:</strong> £25 each{' '}
+              <strong className={activeTheme.accentText}>100ml Fragrances:</strong> £25 each{' '}
               <span className="text-zinc-500 mx-1.5">·</span>
               <strong className="text-white">2 for £45</strong>{' '}
               <span className="text-zinc-500 mx-1.5">·</span>
@@ -264,7 +266,7 @@ export function SeasonalHubPage({onNavigate, onOpenProduct, onQuickAdd}: Seasona
             <button
               type="button"
               onClick={() => setTypeFilter('fragrances')}
-              className="bg-[#CCFF00] px-4 py-2 text-xs font-bold text-[#141416] hover:bg-[#d8ff33] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className={`${activeTheme.accentBg} ${activeTheme.accentHoverBg} px-4 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer`}
             >
               Shop Fragrances
             </button>
@@ -283,8 +285,8 @@ export function SeasonalHubPage({onNavigate, onOpenProduct, onQuickAdd}: Seasona
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search wallets, socks, 3pc/4pc sets, perfumes, Rolex..."
-              aria-label="Search seasonal gifts"
-              className="w-full border border-zinc-800 bg-[#1a1a1e]/95 pl-9 pr-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-[#CCFF00] focus:outline-none"
+              aria-label={`Search ${activeTheme.navLabel}`}
+              className={`w-full border ${activeTheme.accentBorder} ${activeTheme.cardBg} pl-9 pr-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 ${activeTheme.accentFocusBorder} focus:outline-none transition-colors`}
             />
           </div>
 
@@ -297,8 +299,8 @@ export function SeasonalHubPage({onNavigate, onOpenProduct, onQuickAdd}: Seasona
               onChange={(e) =>
                 setSortOrder(e.target.value as 'featured' | 'price-asc' | 'price-desc')
               }
-              aria-label="Sort seasonal gifts"
-              className="border border-zinc-800 bg-[#1a1a1e]/95 px-3 py-2 text-sm text-zinc-200 focus:border-[#CCFF00] focus:outline-none"
+              aria-label={`Sort ${activeTheme.navLabel}`}
+              className={`border ${activeTheme.accentBorder} ${activeTheme.cardBg} px-3 py-2 text-sm text-zinc-200 ${activeTheme.accentFocusBorder} focus:outline-none transition-colors`}
             >
               <option value="featured">Sort: Featured</option>
               <option value="price-asc">Price: Low to High</option>
@@ -309,7 +311,7 @@ export function SeasonalHubPage({onNavigate, onOpenProduct, onQuickAdd}: Seasona
 
         {/* Clean Gift-Type Filters */}
         <div
-          className="flex flex-wrap items-center gap-1.5 border border-zinc-800 bg-[#1a1a1e]/90 p-1.5 mb-8 backdrop-blur-sm"
+          className={`flex flex-wrap items-center gap-1.5 border ${activeTheme.accentBorder} ${activeTheme.cardBg} p-1.5 mb-8 backdrop-blur-sm transition-colors duration-500`}
           role="tablist"
           aria-label="Filter gift types"
         >
@@ -338,7 +340,7 @@ export function SeasonalHubPage({onNavigate, onOpenProduct, onQuickAdd}: Seasona
 
         {/* 3-Column Product Grid */}
         {filteredProducts.length === 0 ? (
-          <div className="border border-zinc-800 bg-[#1a1a1e]/92 p-12 text-center">
+          <div className={`border ${activeTheme.accentBorder} ${activeTheme.cardBg} p-12 text-center`}>
             <p className="font-display text-2xl font-bold text-white mb-2">No matching items</p>
             <button
               type="button"
@@ -346,7 +348,7 @@ export function SeasonalHubPage({onNavigate, onOpenProduct, onQuickAdd}: Seasona
                 setSearchQuery('');
                 setTypeFilter('all');
               }}
-              className="mt-3 bg-[#CCFF00] px-5 py-2.5 text-xs font-bold text-[#141416] cursor-pointer"
+              className={`mt-3 ${activeTheme.accentBg} ${activeTheme.accentHoverBg} px-5 py-2.5 text-xs font-bold transition-colors cursor-pointer`}
             >
               Reset Filters
             </button>
