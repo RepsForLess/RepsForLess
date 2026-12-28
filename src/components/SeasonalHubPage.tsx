@@ -28,7 +28,7 @@ const TYPE_FILTERS: Array<{id: TypeFilterId; label: string}> = [
   {id: 'all', label: 'All Gifts'},
   {id: 'for-her', label: 'Gifts for Her'},
   {id: 'for-him', label: 'Gifts for Him'},
-  {id: 'gift-sets', label: 'Watch & Jewellery Sets'},
+  {id: 'gift-sets', label: 'Gift Sets'},
   {id: 'fragrances', label: 'Fragrances'},
   {id: 'womens-rolex', label: "Women's Rolex"},
   {id: 'mens-watches', label: "Men's Watches"},
@@ -282,7 +282,7 @@ export function SeasonalHubPage({onNavigate, onOpenProduct, onQuickAdd}: Seasona
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search perfumes, colognes, Rolex, gift sets..."
+              placeholder="Search wallets, socks, 3pc/4pc sets, perfumes, Rolex..."
               aria-label="Search seasonal gifts"
               className="w-full border border-zinc-800 bg-[#1a1a1e]/95 pl-9 pr-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-[#CCFF00] focus:outline-none"
             />
