@@ -1,6 +1,7 @@
 import {useState, type FormEvent} from 'react';
 import {CheckCircle2, Copy, MessageSquare, Minus, Plus, ShoppingBag, Trash2, X} from 'lucide-react';
 import {CONTACT_PHONE} from '../data/catalog';
+import {trackOrderInquiry, trackSmsClick} from '../lib/analyticsTracker';
 import {submitOrderInquiryApi} from '../lib/storeApi';
 import type {BagItem} from '../types/store';
 import {ProductImage} from './ProductImage';
@@ -68,6 +69,7 @@ export function BagDrawer({
       if (!result.ok) {
         setError(result.error);
       } else {
+        trackOrderInquiry(total);
         setConfirmedRef(result.reference);
       }
     } catch {
@@ -120,6 +122,7 @@ export function BagDrawer({
               <div className="flex flex-col gap-2">
                 <a
                   href={`sms:${CONTACT_PHONE}?body=${encodeURIComponent(smsOrderText)}`}
+                  onClick={() => trackSmsClick('bag')}
                   className="inline-flex items-center justify-center gap-2 bg-[#CCFF00] px-4 py-3 text-xs font-bold text-[#141416]"
                 >
                   <MessageSquare className="h-4 w-4" />

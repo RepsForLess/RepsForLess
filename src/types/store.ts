@@ -7,7 +7,8 @@ export type PageRoute =
   | 'b2b-watches'
   | 'scratch-cards'
   | 'reviews'
-  | 'contact';
+  | 'contact'
+  | 'admin';
 
 export type CategoryId =
   | 'all'

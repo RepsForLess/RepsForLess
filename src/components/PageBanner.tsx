@@ -3,7 +3,7 @@ import {BRAND_LOGO, PAGE_HEADERS} from '../data/catalog';
 import type {PageRoute} from '../types/store';
 
 interface PageBannerProps {
-  route: Exclude<PageRoute, 'home'>;
+  route: Exclude<PageRoute, 'home' | 'admin'>;
   onNavigate: (route: PageRoute) => void;
 }
 

@@ -3,7 +3,7 @@ import {BRAND_LOGO, PAGE_RAIN_THEMES} from '../data/catalog';
 import type {PageRoute} from '../types/store';
 
 interface BrandRainProps {
-  theme: PageRoute;
+  theme: Exclude<PageRoute, 'admin'>;
 }
 
 const ACCENT_COLORS = [

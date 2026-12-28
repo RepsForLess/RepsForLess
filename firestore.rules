@@ -1,0 +1,152 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Security Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Strict verified single-owner admin check for repsforlessuk@gmail.com
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'repsforlessuk@gmail.com';
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidAnalyticsEvent(data) {
+      let requiredKeys = [
+        'type',
+        'page',
+        'source',
+        'device',
+        'visitorId',
+        'sessionId',
+        'dateKey',
+        'isNewVisitor',
+        'createdAt'
+      ];
+      let allowedKeys = [
+        'type',
+        'page',
+        'productId',
+        'productName',
+        'category',
+        'source',
+        'referrerHost',
+        'device',
+        'visitorId',
+        'sessionId',
+        'dateKey',
+        'isNewVisitor',
+        'value',
+        'createdAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.type in ['session_start', 'page_view', 'product_view', 'add_to_bag', 'sms_click', 'order_inquiry']
+        && isValidString(data.page, 1, 64)
+        && (!('productId' in data) || isValidString(data.productId, 1, 80))
+        && (!('productName' in data) || isValidString(data.productName, 1, 120))
+        && (!('category' in data) || isValidString(data.category, 1, 40))
+        && data.source in ['Direct', 'Google Search', 'Instagram', 'TikTok', 'Facebook', 'WhatsApp', 'repforless.com', 'Referral']
+        && (!('referrerHost' in data) || (data.referrerHost is string && data.referrerHost.size() <= 100))
+        && data.device in ['Mobile', 'Desktop', 'Tablet']
+        && isValidString(data.visitorId, 4, 64) && data.visitorId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidString(data.sessionId, 4, 64) && data.sessionId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidString(data.dateKey, 10, 10) && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.isNewVisitor is bool
+        && (!('value' in data) || (data.value is number && data.value >= 0 && data.value <= 50000))
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminSettings(data) {
+      return data.keys().hasAll(['excludedVisitorIds', 'excludedLabelNotes', 'updatedAt'])
+        && data.keys().hasOnly(['excludedVisitorIds', 'excludedLabelNotes', 'updatedAt'])
+        && data.excludedVisitorIds is list
+        && data.excludedVisitorIds.size() <= 50
+        && (data.excludedVisitorIds.size() == 0 || (data.excludedVisitorIds[0] is string && data.excludedVisitorIds[0].size() <= 64))
+        && data.excludedLabelNotes is string
+        && data.excludedLabelNotes.size() <= 400
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminTodo(data) {
+      let requiredKeys = ['title', 'category', 'priority', 'status', 'createdAt', 'updatedAt'];
+      let allowedKeys = ['title', 'category', 'priority', 'status', 'reason', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isValidString(data.title, 1, 140)
+        && data.category in ['Traffic', 'Conversion', 'Product', 'Trust', 'Technical', 'Marketing']
+        && data.priority in ['high', 'medium', 'low']
+        && data.status in ['open', 'done']
+        && (!('reason' in data) || (data.reason is string && data.reason.size() <= 280))
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // --- Collection Rules ---
+
+    // Storefront visitor analytics:
+    // Public visitors may ONLY create strictly validated events.
+    // Only verified admin (repsforlessuk@gmail.com) may read, list, or delete.
+    match /analyticsEvents/{eventId} {
+      allow get: if isAdmin() && isValidId(eventId);
+      allow list: if isAdmin();
+      allow create: if isValidId(eventId) && isValidAnalyticsEvent(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // Admin-only excluded device settings (e.g., owner phone visitorId list)
+    match /adminSettings/{settingId} {
+      allow get: if isAdmin() && isValidId(settingId) && settingId == 'config';
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(settingId) && settingId == 'config' && isValidAdminSettings(incoming());
+      allow update: if isAdmin() && isValidId(settingId) && settingId == 'config'
+        && isValidAdminSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['excludedVisitorIds', 'excludedLabelNotes', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Admin-only improvement roadmap & to-do checklist
+    match /adminTodos/{todoId} {
+      allow get: if isAdmin() && isValidId(todoId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(todoId)
+        && isValidAdminTodo(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(todoId)
+        && isValidAdminTodo(incoming())
+        && incoming().createdAt == existing().createdAt
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'priority', 'status', 'reason', 'updatedAt'])
+        );
+      allow delete: if isAdmin() && isValidId(todoId);
+    }
+  }
+}

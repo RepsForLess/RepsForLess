@@ -1,6 +1,7 @@
 import {useMemo, useState} from 'react';
 import {ChevronLeft, ChevronRight, MessageSquare, Plus, Search} from 'lucide-react';
 import {CATALOG_PRODUCTS, CONTACT_PHONE} from '../data/catalog';
+import {trackSmsClick} from '../lib/analyticsTracker';
 import type {BagItem, CategoryId, PageRoute, ProductItem} from '../types/store';
 import {ProductImage} from './ProductImage';
 
@@ -208,6 +209,7 @@ function ProductCard({product, onOpenProduct, onQuickAdd}: ProductCardProps) {
 
           <a
             href={`sms:${CONTACT_PHONE}?body=${smsBody}`}
+            onClick={() => trackSmsClick(product.category, {id: product.id, name: product.name, category: product.category, price: activePrice})}
             className="w-full inline-flex items-center justify-center gap-2 border border-[#CCFF00]/40 bg-[#141416] px-3 py-2 text-xs font-semibold text-[#CCFF00] hover:bg-[#CCFF00] hover:text-[#141416] transition-colors tabular-nums"
           >
             <MessageSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

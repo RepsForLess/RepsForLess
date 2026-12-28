@@ -1,8 +1,11 @@
 import {useCallback, useEffect, useState} from 'react';
+import {onAuthStateChanged} from 'firebase/auth';
+import {AdminPage} from './components/AdminPage';
 import {B2BSection} from './components/B2BSection';
 import {BagDrawer} from './components/BagDrawer';
 import {BrandRain} from './components/BrandRain';
 import {CatalogSection} from './components/CatalogSection';
+import {ErrorBoundary} from './components/ErrorBoundary';
 import {Footer} from './components/Footer';
 import {Header} from './components/Header';
 import {Hero} from './components/Hero';
@@ -10,6 +13,14 @@ import {PageBanner} from './components/PageBanner';
 import {ProductModal} from './components/ProductModal';
 import {ReviewsAndContactSection} from './components/ReviewsAndContactSection';
 import {ScratchCardsSection} from './components/ScratchCardsSection';
+import {
+  checkExcludeQueryFlag,
+  setDeviceExcluded,
+  trackAddToBag,
+  trackPageView,
+  trackProductView,
+} from './lib/analyticsTracker';
+import {auth, isVerifiedAdminUser, testConnection} from './lib/firebase';
 import type {BagItem, CategoryId, PageRoute, ProductItem} from './types/store';
 
 const BAG_STORAGE_KEY = 'repsforless_bag_v1';
@@ -24,6 +35,7 @@ const VALID_ROUTES = new Set<PageRoute>([
   'scratch-cards',
   'reviews',
   'contact',
+  'admin',
 ]);
 
 function routeFromPath(pathname: string): PageRoute {
@@ -39,6 +51,7 @@ export default function App() {
   const [bagOpen, setBagOpen] = useState(false);
   const [promoCode, setPromoCode] = useState('');
   const [promoDiscount, setPromoDiscount] = useState(0);
+  const [excludeBannerVisible, setExcludeBannerVisible] = useState(false);
 
   const [bagItems, setBagItems] = useState<BagItem[]>(() => {
     try {
@@ -62,6 +75,27 @@ export default function App() {
   }, [bagItems]);
 
   useEffect(() => {
+    void testConnection();
+    const justExcluded = checkExcludeQueryFlag();
+    if (justExcluded) {
+      setExcludeBannerVisible(true);
+      setTimeout(() => setExcludeBannerVisible(false), 4000);
+    }
+    const unsub = onAuthStateChanged(auth, (currentUser) => {
+      if (isVerifiedAdminUser(currentUser)) {
+        setDeviceExcluded(true);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    if (route !== 'admin') {
+      trackPageView(route);
+    }
+  }, [route]);
+
+  useEffect(() => {
     const onPopState = () => {
       setRoute(routeFromPath(window.location.pathname));
     };
@@ -79,6 +113,7 @@ export default function App() {
   }, []);
 
   function handleAddToBag(newItem: BagItem) {
+    trackAddToBag(newItem, route);
     setBagItems((prev) => {
       const idx = prev.findIndex((item) => item.key === newItem.key);
       if (idx >= 0) {
@@ -109,6 +144,7 @@ export default function App() {
   }
 
   function handleOpenProduct(product: ProductItem, initialWithBox = true) {
+    trackProductView(product, route);
     setSelectedProduct(product);
     setModalWithBox(initialWithBox);
   }
@@ -125,7 +161,15 @@ export default function App() {
     0
   );
 
-  const rainTheme: PageRoute =
+  if (route === 'admin') {
+    return (
+      <ErrorBoundary>
+        <AdminPage onNavigate={navigate} />
+      </ErrorBoundary>
+    );
+  }
+
+  const rainTheme: Exclude<PageRoute, 'admin'> =
     route === 'home' && homeCategory !== 'all'
       ? homeCategory === 'watches' || homeCategory === 'jewellery'
         ? 'watches-jewellery'
@@ -134,6 +178,11 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#141416] text-zinc-100 flex flex-col">
+      {excludeBannerVisible && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 border border-[#CCFF00]/60 bg-[#141416]/95 px-4 py-2 text-xs font-medium text-[#CCFF00] shadow-xl">
+          This device is now excluded from RepsForLess analytics.
+        </div>
+      )}
       <BrandRain theme={rainTheme} />
 
       <Header

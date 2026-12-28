@@ -28,7 +28,7 @@ export const CATEGORY_IMAGES = {
   belts: '/src/assets/images/prod_lv_belt_1795121581669.jpg',
 } as const;
 
-export const PAGE_RAIN_THEMES: Record<PageRoute, {words: string[]; iconType: 'mixed' | 'shoe' | 'clothing' | 'watch' | 'belt' | 'b2b' | 'ticket' | 'trust'}> = {
+export const PAGE_RAIN_THEMES: Record<Exclude<PageRoute, 'admin'>, {words: string[]; iconType: 'mixed' | 'shoe' | 'clothing' | 'watch' | 'belt' | 'b2b' | 'ticket' | 'trust'}> = {
   home: {
     iconType: 'mixed',
     words: [
@@ -172,7 +172,7 @@ export const PAGE_RAIN_THEMES: Record<PageRoute, {words: string[]; iconType: 'mi
 };
 
 export const PAGE_HEADERS: Record<
-  Exclude<PageRoute, 'home'>,
+  Exclude<PageRoute, 'home' | 'admin'>,
   {eyebrow: string; title: string; accent: string; subtitle: string}
 > = {
   trainers: {
